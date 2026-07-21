@@ -240,7 +240,7 @@
 
             <div class="form-actions">
                 <button type="submit" class="btn-submit">ENVIAR MATRÍCULA</button>
-                <button type="reset" class="btn-cancel">CANCELAR</button>
+                <button type="reset" id="btn-cancelar" class="btn-cancel">CANCELAR</button>
             </div>
         </form>
 
@@ -279,6 +279,11 @@
 
         // Inicializar EmailJS
         emailjs.init(PUBLIC_KEY);
+
+        // Evento para el botón de Cancelar
+        document.getElementById("btn-cancelar").addEventListener("click", function () {
+            alert("Matricula cancelada");
+        });
 
         // Capturar envío del formulario
         document.getElementById("form-matricula").addEventListener("submit", function (e) {
