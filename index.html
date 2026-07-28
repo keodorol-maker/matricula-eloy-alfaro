@@ -271,45 +271,78 @@
 
     <!-- Integración con EmailJS -->
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-    <script>
+
+    <!-- Integración con Firebase Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Configuración exacta extraída de tu proyecto Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBjpa0dówkwV3Yt-YFOo1gLIreN9LnfKcw",
+            authDomain: "dise-de258.firebaseapp.com",
+            projectId: "dise-de258",
+            storageBucket: "dise-de258.firebasestorage.app",
+            messagingSenderId: "113686689946",
+            appId: "1:113686689946:web:b5ef4cdd0d8187a1c8c723",
+            measurementId: "G-837BHSQN5R"
+        };
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
         // Credenciales de EmailJS
         const PUBLIC_KEY = "3NgHII-rbOmNqNOG1";
         const SERVICE_ID = "service_gmail";
         const TEMPLATE_ID = "template_d1rmc2i";
 
-        // Inicializar EmailJS
         emailjs.init(PUBLIC_KEY);
 
         // Evento para el botón de Cancelar
         document.getElementById("btn-cancelar").addEventListener("click", function () {
-            alert("Matricula cancelada");
+            alert("Matrícula cancelada");
         });
 
         // Capturar envío del formulario
-        document.getElementById("form-matricula").addEventListener("submit", function (e) {
+        const formMatricula = document.getElementById("form-matricula");
+        formMatricula.addEventListener("submit", async function (e) {
             e.preventDefault();
 
             const btnSubmit = this.querySelector('button[type="submit"]');
             const originalBtnText = btnSubmit.innerHTML;
-            
+
             // Estado visual de carga en el botón
             btnSubmit.disabled = true;
-            btnSubmit.innerHTML = "Enviando...";
+            btnSubmit.innerHTML = "Guardando y enviando...";
 
-            // Enviar correo mediante EmailJS
-            emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, this)
-                .then(function () {
-                    alert("¡Solicitud enviada con éxito! Revisa tu correo electrónico.");
-                    document.getElementById("form-matricula").reset();
-                })
-                .catch(function (error) {
-                    console.error("Error al enviar el formulario:", error);
-                    alert("Hubo un problema al enviar la solicitud. Intenta nuevamente.");
-                })
-                .finally(function () {
-                    btnSubmit.disabled = false;
-                    btnSubmit.innerHTML = originalBtnText;
-                });
+            // Objeto con los datos a guardar en la BD
+            const datosMatricula = {
+                nombres: document.getElementById("nombres").value,
+                email: document.getElementById("email").value,
+                celular: document.getElementById("celular").value,
+                medio_contacto: document.getElementById("medio_contacto").value,
+                especialidad: document.getElementById("especialidad").value,
+                fecha_registro: serverTimestamp()
+            };
+
+            try {
+                // 1. Guardar los datos en la colección "matriculas" de Firebase
+                await addDoc(collection(db, "matriculas"), datosMatricula);
+
+                // 2. Enviar el correo electrónico mediante EmailJS
+                await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, this);
+
+                alert("¡Solicitud enviada y registrada con éxito! Revisa tu correo electrónico.");
+                formMatricula.reset();
+
+            } catch (error) {
+                console.error("Error al procesar la solicitud:", error);
+                alert("Hubo un problema al procesar la solicitud. Revisa la consola o intenta nuevamente.");
+            } finally {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = originalBtnText;
+            }
         });
     </script>
 </body>
